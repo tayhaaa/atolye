@@ -1,0 +1,33 @@
+name: Merkez Bankasi kurlari
+on:
+  schedule:            # saatler UTC; Turkiye saati +3
+    - cron: "43 12 * * 1-5"   # 15:43, kurlar 15:30'da yayinlanir
+    - cron: "17 14 * * 1-5"   # 17:17
+    - cron: "23 5 * * 1-5"    # 08:23
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: [".github/kur.py", ".github/workflows/kur.yml"]
+permissions:
+  contents: write
+  pages: write
+concurrency: kur
+jobs:
+  kur:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 .github/kur.py
+      - name: Degistiyse kaydet ve yayinla
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git add kur.json
+          if git diff --cached --quiet; then echo "Kur degismedi"; exit 0; fi
+          git config user.name "kur-gorevi"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Kurlar guncellendi"
+          git pull --rebase origin main
+          git push
+          gh api -X POST "repos/$GITHUB_REPOSITORY/pages/builds"
