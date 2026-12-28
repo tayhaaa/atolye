@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="tr"><head><meta charset="utf-8"><title>Breadboard deney şemaları</title>
+<meta name="claude:search" content="IDL-800 deney seti için üç breadboard bağlantı şeması: 7476 asenkron sayıcı, 7476 ve 7400 ile mod 10 sayıcı, 74HC4094 kaydırmalı kaydedici. Her şemada delik delik kablo listesi, işaretlenebilir kutular, adım adım clock ve beklenen doğruluk tablosu var. Mavi panel üstünde çizilmiş breadboard görünümü; wiring diagram, dijital lab föyü.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;600&family=Libre+Baskerville:wght@700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0f1a22);--ink:light-dark(#10222e,#e8f1f5);--blue:light-dark(#2b8fe3,#14538c);--pan:light-dark(#a9dde3,#23525c);--line:light-dark(#bfced6,#38505e);--red:light-dark(#b3141c,#ff8078);--on:light-dark(#ffe1df,#4d1d20)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:12px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 'IBM Plex Sans',system-ui,sans-serif;overflow-x:clip}
+.w{max-width:1240px;margin:auto;padding:0 max(16px,3vw)}
+h1,h2{font-family:'Libre Baskerville',Georgia,serif;line-height:1.1;margin:0;text-wrap:balance}
+h1{font-size:clamp(30px,5vw,44px)}h2{font-size:clamp(23px,3.4vw,32px)}h3{font-size:18px;margin:0 0 8px}
+p{max-width:70ch;margin:8px 0}
+.blue{background:var(--blue);color:#04121d}:root[data-theme=dark] .blue{color:#fff}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .blue{color:#fff}}
+header{padding:28px 0 4px}
+nav{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+nav a{background:var(--bg);color:var(--ink);padding:10px 14px;border-radius:4px;text-decoration:none;font-weight:600}
+section .blue{padding:28px 0}
+.panel{background:var(--pan);border-radius:6px;margin-top:16px;padding:8px}
+.scroll{overflow-x:auto}
+svg{display:block;width:100%;min-width:720px;height:auto;max-width:1100px;margin:auto}
+svg text{font-family:'IBM Plex Sans',system-ui,sans-serif}
+.wire{transition:opacity .15s}.dim .wire{opacity:.13}.dim .wire.hot{opacity:1}
+.cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:36px;padding-block:28px 44px}
+@media(max-width:820px){.cols{grid-template-columns:minmax(0,1fr)}}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+th,td{border-bottom:1px solid var(--line);padding:6px 4px;text-align:center}
+tr.now td{background:var(--on);font-weight:600}
+button{font:600 16px 'IBM Plex Sans',sans-serif;min-height:44px;padding:0 18px;border:2px solid var(--ink);border-radius:4px;background:transparent;color:var(--ink);cursor:pointer}
+button.go{background:#c3202a;border-color:#c3202a;color:#fff}
+:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.btns{display:flex;gap:10px;margin:14px 0}
+ul.wl{list-style:none;margin:0;padding:0}
+.wl li{border-bottom:1px solid var(--line)}
+.wl label{display:flex;align-items:center;gap:10px;min-height:44px;cursor:pointer;padding:4px 0}
+.wl input{width:20px;height:20px;flex:none;accent-color:#c3202a}
+.wl i{width:22px;height:8px;border-radius:4px;flex:none;border:1px solid #0006}
+.wl b{flex:0 0 9.6em}.wl span{font-size:15px}
+.wl label:has(:checked) :is(b,span){text-decoration:line-through;opacity:.6}
+ol{padding-left:22px;max-width:70ch}li{margin:4px 0}.wl li{margin:0}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style></head><body>
+<div class="blue"><header class="w"><h1>Breadboard deney şemaları</h1>
+<p>IDL-800 setindeki üst breadboard'a göre çizildi. Clock, PULSE SWITCH A'dan gelir; fonksiyon jeneratörü kullanılmaz. Bağlantı yaparken setin gücü kapalı olsun. Kabloları listedeki deliklere sırayla tak, kutuyu işaretle.</p>
+<nav><a href="#sayici">Asenkron sayıcı</a><a href="#mod">Mod sayıcı</a><a href="#kaydirici">4094 kaydırıcı</a></nav></header></div>
+<main id="m"></main>
+<script>{
+const P=20,X0=70,x=c=>X0+c*P,R={A:0,B:1,C:2,D:3,E:4,F:6.2,G:7.2,H:8.2,I:9.2,J:10.2},Y0=205,y=r=>Y0+(typeof r=='string'?R[r]:r)*P;
+const RY={'T+':138,'T-':158,'B+':454,'B-':474};
+const C={v:'#d3202b',g:'#22282c',ck:'#e08a00',q:'#16803c',l:'#1668c7',r:'#8a3fb0',d:'#0c8b92'};
+const T76=['K1','Q1','Q̅1','GND','K2','Q2','Q̅2','J2'],B76=['CK1','PR1','CL1','J1','VCC','CK2','PR2','CL2'];
+const c76=(n,c,ref)=>({n,c,ref,t:T76,b:B76,len:8});
+// rail: [sütun, ray, renk türü, açıklama] ; w: [renk, uç1, uç2, açıklama, ara noktalar] ; p: kutu
+const up=(c,s,t)=>[c,'A',s,t],dn=(c,s,t)=>[c,'J',s,t];
+const E=[
+{id:'sayici',h:'Asenkron sayıcı (3 bit)',in:"İki adet 7476. Föydeki şemada Q̅ çıkışı sonraki CLK'ya gidiyor; bu yüzden devre geriye sayar: 7, 6, 5 … 0.",
+ chips:[c76('7476',5,'U1'),c76('7476',20,'U2')],
+ rail:[up(5,'+','U1 K1'),up(8,'-','U1 GND (pin 13)'),up(9,'+','U1 K2'),up(12,'+','U1 J2'),dn(6,'+','U1 PR1'),dn(8,'+','U1 J1'),dn(9,'+','U1 VCC (pin 5)'),dn(11,'+','U1 PR2'),up(20,'+','U2 K1'),up(23,'-','U2 GND (pin 13)'),dn(21,'+','U2 PR1'),dn(23,'+','U2 J1'),dn(24,'+','U2 VCC (pin 5)')],
+ w:[['q','7D','10G','U1 Q̅1 → U1 CLK2',[[9.5,'D'],[9.5,'G']]],['q','11D','20G','U1 Q̅2 → U2 CLK1',[[16,'D'],[16,'G']]],['r','7I','12I','CLR hattı, U1 içinde'],['r','12H','22H','CLR hattı, U1 → U2']],
+ p:[['l','Q0','LED 0',6,'6A',1],['l','Q1','LED 1',10,'10A',1],['l','Q2','LED 2',21,'21A',1],['ck','CLK','PULSE A',5,'5J'],['r','CLR','SW0',9,'7J']],
+ out:['Q0','Q1','Q2'],start:[0,0,0],n:8,nx:s=>{const v=(s[0]+2*s[1]+4*s[2]+7)%8;return[v&1,v>>1&1,v>>2&1]},
+ how:["SW0'ı 0 yap: bütün LED'ler söner (sayıcı sıfırlanır).","SW0'ı 1 yap ve orada bırak. Tablodaki R(CLR)=1 durumu budur.",'Her clock darbesinden sonra LED değerlerini yaz.'],
+ note:"İlk darbede 000'dan 111'e geçmesi hata değildir. İleri saydırmak istersen iki yeşil kablonun üst ucunu Q̅ yerine Q'ya al: 7D → 6D ve 11D → 10D."},
+{id:'mod',h:'Mod 10 sayıcı (4 bit + NAND)',in:"İki 7476 ve bir 7400. Q3 ile Q1 aynı anda 1 olunca (1010 = 10) NAND çıkışı 0 olur ve sayıcıyı sıfırlar: 0, 1 … 9, 0.",
+ chips:[c76('7476',4,'U1'),c76('7476',15,'U2'),{n:'7400',c:25,ref:'U4',len:7,t:['VCC','4B','4A','4Y','3B','3A','3Y'],b:['1A','1B','1Y','2A','2B','2Y','GND']}],
+ rail:[up(4,'+','U1 K1'),up(7,'-','U1 GND (pin 13)'),up(8,'+','U1 K2'),up(11,'+','U1 J2'),dn(5,'+','U1 PR1'),dn(7,'+','U1 J1'),dn(8,'+','U1 VCC (pin 5)'),dn(10,'+','U1 PR2'),up(15,'+','U2 K1'),up(18,'-','U2 GND (pin 13)'),up(19,'+','U2 K2'),up(22,'+','U2 J2'),dn(16,'+','U2 PR1'),dn(18,'+','U2 J1'),dn(19,'+','U2 VCC (pin 5)'),dn(21,'+','U2 PR2'),up(25,'+','7400 VCC (pin 14)'),dn(31,'-','7400 GND (pin 7)')],
+ w:[['q','5D','9G','Q0 → U1 CLK2',[[8.5,'D'],[8.5,'G']]],['q','9D','15G','Q1 → U2 CLK1',[[13,'D'],[13,'G']]],['q','16D','20G','Q2 → U2 CLK2',[[19.5,'D'],[19.5,'G']]],['d','9C','25G','Q1 → NAND pin 1',[[24.2,'C'],[24.2,'G']]],['d','20D','26H','Q3 → NAND pin 2',[[23.3,'D'],[23.3,'H']]],['r','6H','11H','CLR hattı, U1 içinde'],['r','11I','17I','CLR hattı, U1 → U2'],['r','17H','22H','CLR hattı, U2 içinde'],['r','22I','27I','CLR hattı → NAND çıkışı (pin 3)']],
+ p:[['l','Q0','LED 0',5,'5A',1],['l','Q1','LED 1',9,'9A',1],['l','Q2','LED 2',16,'16A',1],['l','Q3','LED 3',20,'20A',1],['ck','CLK','PULSE A',4,'4J']],
+ out:['Q0','Q1','Q2','Q3'],start:[0,0,0,0],n:12,nx:s=>{const v=(s[0]+2*s[1]+4*s[2]+8*s[3]+1)%10;return[0,1,2,3].map(i=>v>>i&1)},
+ how:["Güç gelince rastgele bir sayıdan başlayabilir. 0000 görünene kadar darbe ver, sonra tabloyu doldurmaya başla.",'Her darbeden sonra dört LED\'i de yaz.','1010 durumu mikrosaniyeden kısa sürer, LED\'de görmezsin.'],
+ note:"Föydeki tabloda Q3 sütunu unutulmuş; 8 ve 9'u gösterebilmek için ekle. NAND'ın 1. girişi föyde yarım bırakılmış, çizgi Q1'in altında başladığı için mod 10 aldım. Hocan mod 9 isterse 9C ucunu 5C'ye (Q0), mod 12 isterse 16C'ye (Q2) tak."},
+{id:'kaydirici',h:'74HC4094 kaydırmalı kaydedici',in:"Tek entegre. Veriyi SW0 ile ver, PULSE A ile kaydır. Setin LED'lerinde direnç olduğu için föydeki 330 Ω dirençleri ayrıca takman gerekmez.",
+ chips:[{n:'74HC4094',c:12,ref:'U1',len:8,t:['VCC','OE','QP4','QP5','QP6','QP7','QS2','QS1'],b:['STR','D','CP','QP0','QP1','QP2','QP3','GND']}],
+ rail:[up(12,'+','VCC (pin 16)'),up(13,'+','OE (pin 15)'),dn(12,'+','STR (pin 1)'),dn(19,'-','GND (pin 8)')],w:[],
+ p:[['l','D5','LED 4',9,'14A',1],['l','D6','LED 5',13,'15A',1],['l','D7','LED 6',17,'16A',1],['l','D8','LED 7',21,'17A',1],['d','DATA','SW0',6,'13J'],['ck','CLK','PULSE A',10,'14J'],['l','D1','LED 0',14,'15J'],['l','D2','LED 1',18,'16J'],['l','D3','LED 2',22,'17J'],['l','D4','LED 3',26,'18J']],
+ out:['D1','D2','D3','D4','D5','D6','D7','D8'],start:[0,0,0,0,0,0,0,0],n:8,data:[1,0,0,1,1,0,1,0],nx:(s,i)=>[[1,0,0,1,1,0,1,0][i],...s.slice(0,7)],
+ how:["SW0 = 0 iken 8 kez PULSE A'ya bas: LED'ler temizlenir.","SW0'ı sıradaki bite getir (1-0-0-1-1-0-1-0), sonra bir kez bas.",'LED\'leri yaz ve sonraki bite geç.'],
+ note:"Yeni bit her zaman D1'e girer, eskiler D8'e doğru kayar. Kaydırma CLK yükselirken olur."}];
+const parse=h=>[+h.slice(0,-1),h.slice(-1)];
+const railCol=[...Array(33).keys()].filter(c=>c>2&&(c-3)%6<5);
+for(const e of E){ // en yakın boş ray deliği
+ const used=new Set();e.pow=[['v','+5V','T+'],['g','GND','T-'],['v','+5V','B+'],['g','GND','B-']].map(a=>[...a,3]);
+ e.pow.forEach(a=>used.add(a[2]+3));
+ e.p.forEach(a=>{const[c,t]=parse(a[4]),k=t=='A'?'T':'B';used.add(k+'+'+c);used.add(k+'-'+c)});
+ const near=c=>[...railCol].sort((a,b)=>Math.abs(a-c)-Math.abs(b-c));
+ e.rw=e.rail.map(([c,r,s,t])=>{const k=(r=='A'?'T':'B')+s,rc=near(c).find(q=>!used.has(k+q));used.add(k+rc);return{k:s=='+'?'v':'g',c,r,rail:k,rc,t}});
+}
+const rn=k=>(k[0]=='T'?'üst ':'alt ')+k[1].replace('-','−')+' ray';
+const wires=e=>[
+ ...e.pow.map(([k,n,r])=>({k,a:'Set '+n,b:rn(r),t:'Besleme',d:'pow',r})),
+ ...e.rw.map(w=>({k:w.k,a:w.c+w.r,b:rn(w.rail),t:w.t,d:'rail',o:w})),
+ ...e.w.map(([k,a,b,t,via])=>({k,a,b,t,d:'in',via})),
+ ...e.p.map(([k,n,s,px,h,top])=>({k,a:h,b:s,t:n,d:'pill',px,top,n}))];
+const line=(pts,k)=>{let d='M'+pts[0];for(let i=1;i<pts.length-1;i++){const[p,q,r]=[pts[i-1],pts[i],pts[i+1]],f=(a)=>{const L=Math.hypot(a[0]-q[0],a[1]-q[1])||1,m=Math.min(7,L/2);return[q[0]+(a[0]-q[0])/L*m,q[1]+(a[1]-q[1])/L*m]};d+=`L${f(p)}Q${q} ${f(r)}`}return stroke(d+'L'+pts.at(-1),k)};
+const stroke=(d,k)=>`<path d="${d}" fill="none" stroke="#fff" stroke-width="8" stroke-linecap="round"/><path d="${d}" fill="none" stroke="${C[k]}" stroke-width="4.5" stroke-linecap="round"/>`;
+const dot=(a,b,k)=>`<circle cx="${a}" cy="${b}" r="5" fill="${C[k]}" stroke="#fff" stroke-width="1.2"/>`;
+const tx=(a,b,s,z,f='#33434c',o='')=>`<text x="${a}" y="${b}" font-size="${z}" fill="${f}" text-anchor="middle" ${o}>${s}</text>`;
+const W=750,H=600,hole=(a,b)=>`M${a-2.5} ${b-2.5}h5v5h-5z`;
+const svg=e=>{let s=`<rect x="${x(0)-8}" y="112" width="${33*P+14}" height="388" rx="5" fill="#f5f3ea" stroke="#8c9696"/>`,h='';
+ for(const[k,v]of Object.entries(RY)){railCol.forEach(c=>h+=hole(x(c),v))}
+ for(const[v,c]of[[126,C.v],[170,C.l],[442,C.v],[486,C.l]])s+=`<path d="M${x(2.6)} ${v}H${x(31.6)}" stroke="${c}" stroke-width="2"/>`;
+ for(const r in R){for(let c=1;c<33;c++)h+=hole(x(c),y(r));s+=tx(x(0.1),y(r)+4,r,12)}
+ s+=`<rect x="${x(0.6)}" y="${y(4.8)}" width="${32*P}" height="${.6*P}" fill="#dcd9cc"/><path d="${h}" fill="#4a5054"/>`;
+ for(let c=1;c<33;c++)s+=tx(x(c),190,c,10.5)+tx(x(c),429,c,10.5);
+ for(const c of e.chips){const L=x(c.c)-9,wd=(c.len-1)*P+18;let q='';
+  for(let i=0;i<c.len;i++)q+=`<path d="M${x(c.c+i)-3} ${y('E')-3}h6v10h-6zM${x(c.c+i)-3} ${y('F')-7}h6v10h-6z" fill="#b9c2c6"/>`;
+  s+=q+`<rect x="${L}" y="${y('E')+5}" width="${wd}" height="${y('F')-y('E')-10}" rx="2" fill="#1f2528"/><path d="M${L} ${y(5.1)-6}a6 6 0 0 1 0 12z" fill="#7b878c"/>`;
+  s+=`<text x="${L+11}" y="${y(5.1)+4.5}" font-size="13" font-weight="600" fill="#fff">${c.n}</text>`}
+ wires(e).forEach((w,i)=>{let g='';
+  if(w.d=='pow'){const Y=RY[w.r];g=stroke(`M52 ${Y}H${x(3)}`,w.k)+dot(x(3),Y,w.k)+`<rect x="4" y="${Y-9.5}" width="50" height="19" rx="3" fill="${C[w.k]}"/>`+tx(29,Y+4.5,w.a.slice(4),13,'#fff','font-weight="600"')}
+  if(w.d=='rail'){const o=w.o;g=line([[x(o.c),y(o.r)],[x(o.rc),RY[o.rail]]],w.k)+dot(x(o.c),y(o.r),w.k)+dot(x(o.rc),RY[o.rail],w.k)}
+  if(w.d=='in'){const[a,b]=parse(w.a),[c,d]=parse(w.b);g=line([[x(a),y(b)],...(w.via||[]).map(v=>[x(v[0]),y(v[1])]),[x(c),y(d)]],w.k)+dot(x(a),y(b),w.k)+dot(x(c),y(d),w.k)}
+  if(w.d=='pill'){const[c,r]=parse(w.a),X=x(w.px),Y=w.top?62:548,m=w.top?104:512,t=w.top?14:548;g=stroke(`M${X} ${Y}C${X} ${m} ${x(c)} ${m} ${x(c)} ${w.top?132:480}V${y(r)}`,w.k)+dot(x(c),y(r),w.k)+`<g data-o="${w.n}"><rect x="${X-37}" y="${t}" width="74" height="48" rx="5" fill="${w.k=='l'?'#26343c':C[w.k]}" stroke="#fff"/>${w.k=='l'?`<circle class="led" cx="${X-20}" cy="${t+15}" r="8" fill="#611" stroke="#fff"/>`:''}${tx(X+(w.k=='l'?9:0),t+20,w.n,15,'#fff','font-weight="600"')+tx(X,t+39,w.b,13,'#fff')}</g>`}
+  s+=`<g class="wire" data-i="${i}">${g}</g>`});
+ return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${e.h} breadboard bağlantı şeması">${s}</svg>`};
+const pins=e=>`<h3>Entegre yerleşimi</h3><p>Çentik sola baksın. Pin 1 sol altta, F sırasında.</p><table><tr><th>Entegre</th><th>Pin 1 deliği</th><th>Son pin deliği</th></tr>${e.chips.map(c=>`<tr><td>${c.ref} · ${c.n}</td><td>${c.c}F</td><td>pin ${c.len*2}: ${c.c}E</td></tr>`).join('')}</table>${e.chips.filter((c,i,a)=>a.findIndex(d=>d.n==c.n)==i).map(c=>`<p><b>${c.n}</b><br>Pin 1–${c.len}: ${c.b.join(', ')}<br>Pin ${c.len+1}–${c.len*2}: ${[...c.t].reverse().join(', ')}</p>`).join('')}`;
+const rows=e=>{let s=e.start,o=[];for(let i=0;i<e.n;i++){s=e.nx(s,i);o.push(s)}return o};
+const m=document.getElementById('m');
+m.innerHTML=E.map((e,n)=>`<section id="${e.id}"><div class="blue"><div class="w"><h2>${e.h}</h2><p>${e.in}</p><div class="panel scroll" tabindex="0" aria-label="Şema">${svg(e)}</div></div></div>
+<div class="w cols"><div>${pins(e)}<h3 style="margin-top:28px">Kablolar</h3><p>Satıra dokununca o kablo şemada öne çıkar.</p><ul class="wl">${wires(e).map((w,i)=>`<li><label><input type="checkbox" id="${e.id}-${i}" data-n="${n}" data-i="${i}"><i style="background:${C[w.k]}"></i><b>${w.a} → ${w.b}</b><span>${w.t}</span></label></li>`).join('')}</ul></div>
+<div><h3>Deneyi yap</h3><ol>${e.how.map(t=>`<li>${t}</li>`).join('')}</ol><div class="btns"><button class="go" data-go="${n}">Clock ver</button><button data-rs="${n}">Sıfırla</button></div>
+<h3>Beklenen çıkışlar</h3><table data-t="${n}"><tr><th>CLK</th>${e.data?'<th>Veri</th>':''}${e.out.map(o=>`<th>${o}</th>`).join('')}</tr>${rows(e).map((r,i)=>`<tr><td>${i+1}. ↓</td>${e.data?`<td>${e.data[i]}</td>`:''}${r.map(v=>`<td>${v}</td>`).join('')}</tr>`.replace('↓',e.data?'↑':'↓')).join('')}</table><p>${e.note}</p></div></div></section>`).join('');
+const secs=[...m.children],pos=E.map(()=>0);
+const show=n=>{const e=E[n],s=pos[n]?rows(e)[pos[n]-1]:e.start;e.out.forEach((o,i)=>secs[n].querySelector(`[data-o="${o}"] .led`).setAttribute('fill',s[i]?'#ff3b30':'#5a1518'));secs[n].querySelectorAll('[data-t] tr').forEach((t,i)=>t.classList.toggle('now',i>0&&i==pos[n]))};
+E.forEach((e,n)=>show(n));
+const K='bb-kablo-1';let st={};try{st=JSON.parse(localStorage.getItem(K))||{}}catch{}
+m.querySelectorAll('input').forEach(i=>i.checked=!!st[i.id]);
+const hot=(n,i)=>{const v=secs[n].querySelector('svg');v.classList.toggle('dim',i!=null);v.querySelectorAll('.wire').forEach(g=>g.classList.toggle('hot',g.dataset.i==i))};
+m.addEventListener('change',v=>{const i=v.target;st[i.id]=i.checked;try{localStorage.setItem(K,JSON.stringify(st))}catch{}hot(i.dataset.n,i.dataset.i)});
+m.addEventListener('pointerover',v=>{const l=v.target.closest('.wl label');if(l&&v.pointerType=='mouse'){const i=l.control;hot(i.dataset.n,i.dataset.i)}});
+m.addEventListener('click',v=>{const g=v.target.dataset.go,r=v.target.dataset.rs;if(g!=null){pos[g]=pos[g]%E[g].n+1;show(g)}if(r!=null){pos[r]=0;show(r)}if(v.target.closest('.panel'))E.forEach((e,n)=>hot(n,null))});
+window.__E=E;window.__w=wires;
+}</script></body></html>
